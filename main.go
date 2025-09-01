@@ -10,7 +10,12 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(urls_struct *config) error
+}
+
+type config struct {
+	Next     *string
+	Previous *string
 }
 
 func cleanInput(text string) []string {
@@ -27,6 +32,13 @@ func cleanInput(text string) []string {
 
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
+
+	baseLink := "https://pokeapi.co/api/v2/location-area/"
+	urls_struct := config{
+		Next:     &baseLink,
+		Previous: nil,
+	}
+
 	for true {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
@@ -41,7 +53,8 @@ func main() {
 
 		command_from_map, exists := map_commands[first_word]
 		if exists {
-			err := command_from_map.callback()
+
+			err := command_from_map.callback(&urls_struct)
 			if err != nil {
 				fmt.Println(err)
 			}
