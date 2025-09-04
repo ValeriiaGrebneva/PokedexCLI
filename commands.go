@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net/http"
 	"os"
 )
 
@@ -30,16 +29,21 @@ func get_commands() map[string]cliCommand {
 			description: "Displays the names of 20 previous locations",
 			callback:    commandMapb,
 		},
+		"explore": {
+			name:        "explore",
+			description: "Displays a list of all the Pokémon located there",
+			callback:    commandExplore,
+		},
 	}
 }
 
-func commandExit(urls_struct *config) error {
+func commandExit(urls_struct *config, parameters []string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp(urls_struct *config) error {
+func commandHelp(urls_struct *config, parameters []string) error {
 	commands := ""
 	map_commands := get_commands()
 	for key, value := range map_commands {
@@ -49,20 +53,31 @@ func commandHelp(urls_struct *config) error {
 	return nil
 }
 
-func commandMap(urls_struct *config) error {
-	res, err := http.Get(*urls_struct.Next)
-	if err != nil {
-		return err
+func commandMap(urls_struct *config, parameters []string) error {
+	if urls_struct.Next == nil {
+		urls_struct.Next = urls_struct.BaseLink
 	}
 
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return err
+	body, exists := urls_struct.Cache.Get(*urls_struct.Next)
+	if exists == false {
+		res, err := get_request(*urls_struct.Next)
+		if err != nil {
+			return err
+		}
+
+		body, err = io.ReadAll(res.Body)
+		if err != nil {
+			return err
+		}
+		defer res.Body.Close()
+
+		urls_struct.Cache.Add(*urls_struct.Next, body)
+	} else {
+		fmt.Println("cache was used!!!")
 	}
-	defer res.Body.Close()
 
 	json_response := Json_struct{}
-	err = json.Unmarshal(body, &json_response)
+	err := json.Unmarshal(body, &json_response)
 	if err != nil {
 		return err
 	}
@@ -77,25 +92,38 @@ func commandMap(urls_struct *config) error {
 	return nil
 }
 
-func commandMapb(urls_struct *config) error {
+func commandMapb(urls_struct *config, parameters []string) error {
 	if urls_struct.Previous == nil || *urls_struct.Previous == "" {
 		fmt.Println("You're on the first page")
 		return nil
 	}
 
-	res, err := http.Get(*urls_struct.Previous)
-	if err != nil {
-		return err
-	}
 	
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return err
+	if *urls_struct.Previous == "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20" {
+		*urls_struct.Previous = "https://pokeapi.co/api/v2/location-area/"
 	}
-	defer res.Body.Close()
+
+	body, exists := urls_struct.Cache.Get(*urls_struct.Previous)
+
+	if exists == false {
+		res, err := get_request(*urls_struct.Previous)
+		if err != nil {
+			return err
+		}
+		
+		body, err = io.ReadAll(res.Body)
+		if err != nil {
+			return err
+		}
+		defer res.Body.Close()
+
+		urls_struct.Cache.Add(*urls_struct.Previous, body)
+	} else {
+		fmt.Println("cache was used!!!")
+	}
 
 	json_response := Json_struct{}
-	err = json.Unmarshal(body, &json_response)
+	err := json.Unmarshal(body, &json_response)
 	if err != nil {
 		return err
 	}
@@ -107,5 +135,11 @@ func commandMapb(urls_struct *config) error {
 		fmt.Println(result.Name)
 	}
 
+	return nil
+}
+
+func commandExplore(urls_struct *config, parameters []string) error {
+
+	
 	return nil
 }

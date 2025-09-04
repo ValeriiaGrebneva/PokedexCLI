@@ -5,17 +5,23 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
+
+	"github.com/ValeriiaGrebneva/pokedexcli/internal/cacheAll"
 )
+
 
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(urls_struct *config) error
+	callback    func(urls_struct *config, parameters []string) error
 }
 
 type config struct {
+	BaseLink *string
 	Next     *string
 	Previous *string
+	Cache cacheAll.Cache
 }
 
 func cleanInput(text string) []string {
@@ -30,13 +36,36 @@ func cleanInput(text string) []string {
 	return divided_string
 }
 
+func getParameters(text_scanned []string) (string, []string) {
+	if len(text_scanned) == 0 {
+		return "", []string{}
+	}
+
+	var first_word string
+	parameters := []string{}
+
+	for i, word := range text_scanned {
+		if i == 0 {
+			first_word = word
+		} else {
+			parameters = append(parameters, word)
+		}
+	}
+
+	return first_word, parameters
+}
+
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 
-	baseLink := "https://pokeapi.co/api/v2/location-area/"
+	cacheNew := cacheAll.NewCache(5 * time.Second)
+
+	link := "https://pokeapi.co/api/v2/location-area/"
 	urls_struct := config{
-		Next:     &baseLink,
+		BaseLink: &link,
+		Next:     nil,
 		Previous: nil,
+		Cache: cacheNew,
 	}
 
 	for true {
@@ -44,17 +73,14 @@ func main() {
 		scanner.Scan()
 		text_scanned := cleanInput(scanner.Text())
 
-		first_word := ""
-		if len(text_scanned) != 0 {
-			first_word = first_word + text_scanned[0]
-		}
+		first_word, parameters := getParameters(text_scanned)
 
 		map_commands := get_commands()
 
 		command_from_map, exists := map_commands[first_word]
 		if exists {
 
-			err := command_from_map.callback(&urls_struct)
+			err := command_from_map.callback(&urls_struct, parameters)
 			if err != nil {
 				fmt.Println(err)
 			}
