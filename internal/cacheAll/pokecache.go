@@ -1,18 +1,18 @@
 package cacheAll
 
 import (
-	"time"
 	"sync"
+	"time"
 )
 
 type CacheEntry struct {
 	CreatedAt time.Time
-	Val []byte
+	Val       []byte
 }
 
 type Cache struct {
 	MapCache map[string]CacheEntry
-	Mux sync.Mutex
+	Mux      sync.Mutex
 }
 
 func NewCache(interval time.Duration) Cache {
@@ -26,7 +26,7 @@ func NewCache(interval time.Duration) Cache {
 func (cache Cache) Add(key string, val []byte) {
 	var entry = CacheEntry{
 		CreatedAt: time.Now(),
-		Val: val,
+		Val:       val,
 	}
 
 	cache.Mux.Lock()

@@ -34,6 +34,11 @@ func get_commands() map[string]cliCommand {
 			description: "Displays a list of all the Pokémon located there",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name:        "catch",
+			description: "Tries to catch the Pokémon: do not forget to write the name of the Pokémon",
+			callback:    commandCatch,
+		},
 	}
 }
 
@@ -76,7 +81,7 @@ func commandMap(urls_struct *config, parameters []string) error {
 		fmt.Println("cache was used!!!")
 	}
 
-	json_response := Json_struct{}
+	json_response := Json_struct_locations{}
 	err := json.Unmarshal(body, &json_response)
 	if err != nil {
 		return err
@@ -98,7 +103,6 @@ func commandMapb(urls_struct *config, parameters []string) error {
 		return nil
 	}
 
-	
 	if *urls_struct.Previous == "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20" {
 		*urls_struct.Previous = "https://pokeapi.co/api/v2/location-area/"
 	}
@@ -110,7 +114,7 @@ func commandMapb(urls_struct *config, parameters []string) error {
 		if err != nil {
 			return err
 		}
-		
+
 		body, err = io.ReadAll(res.Body)
 		if err != nil {
 			return err
@@ -122,7 +126,7 @@ func commandMapb(urls_struct *config, parameters []string) error {
 		fmt.Println("cache was used!!!")
 	}
 
-	json_response := Json_struct{}
+	json_response := Json_struct_locations{}
 	err := json.Unmarshal(body, &json_response)
 	if err != nil {
 		return err
@@ -139,7 +143,77 @@ func commandMapb(urls_struct *config, parameters []string) error {
 }
 
 func commandExplore(urls_struct *config, parameters []string) error {
+	if len(parameters) != 1 {
+		return fmt.Errorf("Wrong amount of parameters: %d instead of 1", len(parameters))
+	}
 
-	
+	link := *urls_struct.BaseLink + parameters[0]
+
+	body, exists := urls_struct.Cache.Get(link)
+	if exists == false {
+		res, err := get_request(link)
+		if err != nil {
+			return err
+		}
+
+		body, err = io.ReadAll(res.Body)
+		if err != nil {
+			return err
+		}
+		defer res.Body.Close()
+
+		urls_struct.Cache.Add(link, body)
+	} else {
+		fmt.Println("cache was used!!!")
+	}
+
+	json_response := Json_struct_pokemons{}
+	err := json.Unmarshal(body, &json_response)
+	if err != nil {
+		return err
+	}
+
+	for _, result := range json_response.PokemonEncounters {
+		fmt.Println(result.Pokemon.Name)
+	}
+
+	return nil
+}
+
+func commandCatch(urls_struct *config, parameters []string) error {
+	if len(parameters) != 1 {
+		return fmt.Errorf("Wrong amount of parameters: %d instead of 1", len(parameters))
+	}
+
+	link := *urls_struct.BaseLink + parameters[0]
+
+	body, exists := urls_struct.Cache.Get(link)
+	if exists == false {
+		res, err := get_request(link)
+		if err != nil {
+			return err
+		}
+
+		body, err = io.ReadAll(res.Body)
+		if err != nil {
+			return err
+		}
+		defer res.Body.Close()
+
+		urls_struct.Cache.Add(link, body)
+	} else {
+		fmt.Println("cache was used!!!")
+	}
+
+	json_response := Json_struct_pokemons{}
+	err := json.Unmarshal(body, &json_response)
+	if err != nil {
+		return err
+	}
+
+	for _, result := range json_response.PokemonEncounters {
+		fmt.Println(result.Pokemon.Name)
+	}
+
 	return nil
 }

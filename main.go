@@ -10,7 +10,6 @@ import (
 	"github.com/ValeriiaGrebneva/pokedexcli/internal/cacheAll"
 )
 
-
 type cliCommand struct {
 	name        string
 	description string
@@ -21,7 +20,7 @@ type config struct {
 	BaseLink *string
 	Next     *string
 	Previous *string
-	Cache cacheAll.Cache
+	Cache    cacheAll.Cache
 }
 
 func cleanInput(text string) []string {
@@ -65,7 +64,7 @@ func main() {
 		BaseLink: &link,
 		Next:     nil,
 		Previous: nil,
-		Cache: cacheNew,
+		Cache:    cacheNew,
 	}
 
 	for true {
