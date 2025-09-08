@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand"
 	"os"
 )
 
@@ -38,6 +39,11 @@ func get_commands() map[string]cliCommand {
 			name:        "catch",
 			description: "Tries to catch the Pokémon: do not forget to write the name of the Pokémon",
 			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "Prints characteristics of the caught Pokémon",
+			callback:    commandInspect,
 		},
 	}
 }
@@ -185,7 +191,9 @@ func commandCatch(urls_struct *config, parameters []string) error {
 		return fmt.Errorf("Wrong amount of parameters: %d instead of 1", len(parameters))
 	}
 
-	link := *urls_struct.BaseLink + parameters[0]
+	pokemon := parameters[0]
+	fmt.Printf("Throwing a Pokeball at %s...\n", pokemon)
+	link := "https://pokeapi.co/api/v2/pokemon/" + pokemon
 
 	body, exists := urls_struct.Cache.Get(link)
 	if exists == false {
@@ -205,14 +213,18 @@ func commandCatch(urls_struct *config, parameters []string) error {
 		fmt.Println("cache was used!!!")
 	}
 
-	json_response := Json_struct_pokemons{}
+	json_response := Json_struct_pokemon_caught{}
 	err := json.Unmarshal(body, &json_response)
 	if err != nil {
 		return err
 	}
 
-	for _, result := range json_response.PokemonEncounters {
-		fmt.Println(result.Pokemon.Name)
+	chance := rand.Intn(100)
+	if chance > json_response.BaseExperience / 10 {
+		urls_struct.ListPokemons[pokemon] = json_response
+		fmt.Printf("%s was caught!\n", pokemon)
+	} else {
+		fmt.Printf("%s escaped!\n", pokemon)
 	}
 
 	return nil

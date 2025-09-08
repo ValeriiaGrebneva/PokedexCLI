@@ -21,6 +21,7 @@ type config struct {
 	Next     *string
 	Previous *string
 	Cache    cacheAll.Cache
+	ListPokemons map[string]Json_struct_pokemon_caught
 }
 
 func cleanInput(text string) []string {
@@ -65,6 +66,7 @@ func main() {
 		Next:     nil,
 		Previous: nil,
 		Cache:    cacheNew,
+		ListPokemons: map[string]Json_struct_pokemon_caught{},
 	}
 
 	for true {
