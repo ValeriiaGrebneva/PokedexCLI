@@ -45,6 +45,11 @@ func get_commands() map[string]cliCommand {
 			description: "Prints characteristics of the caught Pokémon",
 			callback:    commandInspect,
 		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Prints the names of all the caught Pokémon",
+			callback:    commandPokedex,
+		},
 	}
 }
 
@@ -225,6 +230,42 @@ func commandCatch(urls_struct *config, parameters []string) error {
 		fmt.Printf("%s was caught!\n", pokemon)
 	} else {
 		fmt.Printf("%s escaped!\n", pokemon)
+	}
+
+	return nil
+}
+
+func commandInspect(urls_struct *config, parameters []string) error {
+	if len(parameters) != 1 {
+		return fmt.Errorf("Wrong amount of parameters: %d instead of 1", len(parameters))
+	}
+
+	pokemon := parameters[0]
+	characteristics, exists := urls_struct.ListPokemons[pokemon]
+	if !exists {
+		fmt.Printf("You haven't caught %s yet\n", pokemon) 
+		return nil
+	}
+
+	fmt.Printf("Name: %s\n", pokemon)
+	fmt.Printf("Height: %d\n", characteristics.Height)
+	fmt.Printf("Weight: %d\n", characteristics.Weight)
+	fmt.Println("Stats:")
+	for _, stat := range characteristics.Stats {
+		fmt.Printf("   - %s: %d\n", stat.Stat.Name, stat.BaseStat)
+	}
+	fmt.Println("Types:")
+	for _, typePokemon := range characteristics.Types {
+		fmt.Printf("   - %s\n", typePokemon.Type.Name)
+	}
+
+	return nil
+}
+
+func commandPokedex(urls_struct *config, parameters []string) error {
+	fmt.Println("Your Pokedex:")
+	for name, _ := range urls_struct.ListPokemons {
+		fmt.Printf("   - %s\n", name)
 	}
 
 	return nil
