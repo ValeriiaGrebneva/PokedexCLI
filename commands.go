@@ -225,7 +225,7 @@ func commandCatch(urls_struct *config, parameters []string) error {
 	}
 
 	chance := rand.Intn(100)
-	if chance > json_response.BaseExperience / 10 {
+	if chance > json_response.BaseExperience/10 {
 		urls_struct.ListPokemons[pokemon] = json_response
 		fmt.Printf("%s was caught!\n", pokemon)
 	} else {
@@ -243,7 +243,7 @@ func commandInspect(urls_struct *config, parameters []string) error {
 	pokemon := parameters[0]
 	characteristics, exists := urls_struct.ListPokemons[pokemon]
 	if !exists {
-		fmt.Printf("You haven't caught %s yet\n", pokemon) 
+		fmt.Printf("You haven't caught %s yet\n", pokemon)
 		return nil
 	}
 

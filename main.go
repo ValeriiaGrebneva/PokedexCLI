@@ -17,10 +17,10 @@ type cliCommand struct {
 }
 
 type config struct {
-	BaseLink *string
-	Next     *string
-	Previous *string
-	Cache    cacheAll.Cache
+	BaseLink     *string
+	Next         *string
+	Previous     *string
+	Cache        cacheAll.Cache
 	ListPokemons map[string]Json_struct_pokemon_caught
 }
 
@@ -62,10 +62,10 @@ func main() {
 
 	link := "https://pokeapi.co/api/v2/location-area/"
 	urls_struct := config{
-		BaseLink: &link,
-		Next:     nil,
-		Previous: nil,
-		Cache:    cacheNew,
+		BaseLink:     &link,
+		Next:         nil,
+		Previous:     nil,
+		Cache:        cacheNew,
 		ListPokemons: map[string]Json_struct_pokemon_caught{},
 	}
 
